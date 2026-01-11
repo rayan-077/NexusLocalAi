@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus AI | Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f3f4f6; 
+        }
+        .main-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+        #messages::-webkit-scrollbar { width: 4px; }
+        #messages::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+        
+        .msg-anim { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .prompt-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #f1f5f9;
+        }
+        .prompt-card:hover {
+            border-color: #3b82f6;
+            background-color: #f8fafc;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center p-4 sm:p-6">
+
+    <div class="main-container w-full max-w-6xl h-[92vh] flex flex-col relative overflow-hidden">
+        
+        <header class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+                    <div class="w-3 h-3 bg-white rotate-45"></div>
+                </div>
+                <h1 class="font-semibold text-gray-800">Nexus 2.0</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="status-light" class="w-2 h-2 rounded-full bg-gray-300"></div>
+                <button onclick="clearChat()" class="text-sm font-medium text-blue-600 bg-blue-50 px-4 py-2 rounded-full hover:bg-blue-100 transition-all">
+                    + New Chat
+                </button>
+            </div>
+        </header>
+
+        <div id="messages" class="flex-grow overflow-y-auto px-6 py-10 flex flex-col">
+            
+            <div id="intro-ui" class="flex flex-col items-center justify-center my-auto text-center">
+                <div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center mb-6">
+                    <div class="w-4 h-4 bg-white rotate-45"></div>
+                </div>
+                <p id="welcome-text" class="text-gray-500 text-sm mb-2">Hi, there 👋</p>
+                <h2 class="text-3xl font-bold text-gray-900 mb-12">How can we help?</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-4xl">
+                    <div class="prompt-card p-6 rounded-2xl text-left shadow-sm" onclick="quickPrompt('Help me create a personal branding and web page')">
+                        <div class="w-8 h-8 bg-blue-100 rounded-md mb-4 flex items-center justify-center text-blue-600">🎨</div>
+                        <p class="text-sm text-gray-700 leading-snug">Help me create a personal branding and web page</p>
+                    </div>
+                    <div class="prompt-card p-6 rounded-2xl text-left shadow-sm" onclick="quickPrompt('Write a report based on my website data')">
+                        <div class="w-8 h-8 bg-pink-100 rounded-md mb-4 flex items-center justify-center text-pink-600">📊</div>
+                        <p class="text-sm text-gray-700 leading-snug">Write a report based on my website data</p>
+                    </div>
+                    <div class="prompt-card p-6 rounded-2xl text-left shadow-sm" onclick="quickPrompt('Write a tailored, engaging content focus quality')">
+                        <div class="w-8 h-8 bg-orange-100 rounded-md mb-4 flex items-center justify-center text-orange-600">✍️</div>
+                        <p class="text-sm text-gray-700 leading-snug">Write a tailored, engaging content focus quality</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-gray-100 bg-white">
+            <form id="form" class="max-w-4xl mx-auto flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2 focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-400 transition-all">
+                <button type="button" class="text-gray-400 hover:text-gray-600 px-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                    </svg>
+                </button>
+                <input 
+                    id="input" 
+                    autocomplete="off" 
+                    placeholder="Ask me anything..." 
+                    class="flex-grow bg-transparent border-none text-gray-800 py-3 outline-none text-sm placeholder:text-gray-400"
+                />
+                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white p-2.5 rounded-xl transition-all active:scale-95 shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </button>
+            </form>
+            <p class="text-center text-[10px] text-gray-400 mt-4">
+                Nexus may display inaccurate info. <span class="underline cursor-pointer">Your Privacy & Nexus AI</span>
+            </p>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        
+        // Identity Logic
+        const userName = prompt("Identify yourself:") || "Guest";
+        document.getElementById('welcome-text').innerText = `Hi, ${userName} 👋`;
+
+        const msgContainer = document.getElementById('messages');
+        const introUi = document.getElementById('intro-ui');
+        const input = document.getElementById('input');
+        const statusLight = document.getElementById('status-light');
+
+        function clearChat() {
+            msgContainer.innerHTML = '';
+            msgContainer.appendChild(introUi);
+            introUi.classList.remove('hidden');
+        }
+
+        function quickPrompt(text) {
+            input.value = text;
+            document.getElementById('form').dispatchEvent(new Event('submit'));
+        }
+
+        // Status Listener
+        socket.on('status', (data) => {
+            statusLight.className = `w-2 h-2 rounded-full ${data.online ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 'bg-red-400'}`;
+        });
+
+        // Chat Listener
+        socket.on('chat message', (data) => {
+            if (!introUi.classList.contains('hidden')) {
+                introUi.classList.add('hidden');
+            }
+
+            const isMe = data.user === userName;
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex gap-4 mb-8 msg-anim ${isMe ? 'flex-row-reverse' : 'flex-row'}`;
+            
+            const bubbleStyle = isMe 
+                ? "bg-blue-500 text-white rounded-tr-none shadow-sm" 
+                : "bg-gray-100 text-gray-800 rounded-tl-none border border-gray-200/50";
+
+            msgDiv.innerHTML = `
+                <div class="h-8 w-8 rounded-lg flex-shrink-0 flex items-center justify-center text-[10px] font-bold ${data.isAI ? 'bg-black text-white' : 'bg-blue-100 text-blue-600'}">
+                    ${data.user.charAt(0)}
+                </div>
+                <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%]">
+                    <div class="px-5 py-3 rounded-2xl text-[14px] leading-relaxed ${bubbleStyle}">
+                        ${data.text}
+                    </div>
+                    <span class="text-[10px] text-gray-400 mt-1 px-1 font-medium">${data.time}</span>
+                </div>
+            `;
+
+            msgContainer.appendChild(msgDiv);
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+        });
+
+        // Form Submit
+        document.getElementById('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (input.value.trim()) {
+                socket.emit('chat message', {
+                    user: userName,
+                    text: input.value,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                });
+                input.value = '';
+            }
+        });
+    </script>
+</body>
+</html>
